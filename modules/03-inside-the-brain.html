@@ -1,0 +1,203 @@
+<section class="module" id="module-3" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Inside the Brain</h1>
+      <p class="module-subtitle">How the GPT model turns text into predictions — one layer at a time.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: What is a language model -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The model is a very good guesser</h2>
+        <p>A <span class="term" data-definition="A language model is a program trained to predict what comes next in text. Given 'The cat sat on the...', it predicts 'mat' or 'floor' — with probabilities for each possible next word.">language model</span> does one thing: given a sequence of words, predict the next word. Do this repeatedly, and you get generated text.</p>
+        <p>Autoresearch trains a <strong>GPT</strong> — a specific type of language model. Here is what the architecture looks like:</p>
+
+        <div class="arch-diagram animate-in" style="margin: var(--space-8) 0;">
+          <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 600px; margin: 0 auto;">
+            <div class="arch-component" data-desc="Text gets split into tokens (chunks of ~4 characters each). Each token becomes a number." onclick="showArchDesc(this)" style="background: var(--color-accent-light); border: 2px solid var(--color-accent); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; text-align: center;">
+              <strong>1. Tokenizer</strong> — text → numbers
+            </div>
+            <div style="text-align: center; color: var(--color-accent); font-size: 1.5rem;">↓</div>
+            <div class="arch-component" data-desc="Each number is looked up in a big table and replaced with a vector — a list of 768 numbers that represent meaning. This is the 'embedding'." onclick="showArchDesc(this)" style="background: var(--color-info-light); border: 2px solid var(--color-info); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; text-align: center;">
+              <strong>2. Embedding</strong> — numbers → meaning vectors
+            </div>
+            <div style="text-align: center; color: var(--color-accent); font-size: 1.5rem;">↓</div>
+            <div class="arch-component" data-desc="12 identical blocks, each with an Attention layer and a Feed-Forward layer. Each block refines the model's understanding of the text." onclick="showArchDesc(this)" style="background: var(--color-success-light); border: 2px solid var(--color-success); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; text-align: center;">
+              <strong>3. Transformer Blocks × 8</strong> — refine understanding
+            </div>
+            <div style="text-align: center; color: var(--color-accent); font-size: 1.5rem;">↓</div>
+            <div class="arch-component" data-desc="The final layer converts the refined vectors back into probabilities for each possible next token. The highest probability wins." onclick="showArchDesc(this)" style="background: #f3e8ff; border: 2px solid var(--color-actor-3); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; text-align: center;">
+              <strong>4. Output Head</strong> — vectors → probability scores
+            </div>
+          </div>
+          <div class="arch-description" id="arch-desc" style="margin-top: var(--space-6); padding: var(--space-4); background: var(--color-surface); border-radius: var(--radius-md); border: 1px solid var(--color-border); min-height: 48px; color: var(--color-text-secondary); font-style: italic;">Click any layer to learn what it does</div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Tokens -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Step 1: Chopping text into tokens</h2>
+        <p>Before a model can learn anything, text must become numbers. The <span class="term" data-definition="A tokenizer splits text into chunks called tokens. Each token is a piece of a word, a whole word, or punctuation. 'unbelievable' might become ['un', 'believ', 'able'] — three tokens.">tokenizer</span> does this — it splits text into <span class="term" data-definition="A token is the basic unit a language model works with. It is roughly 3-4 characters on average. The word 'autoresearch' might be split into 3 tokens.">tokens</span>, then converts each token to a number.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">prepare.py (line 46-48)</span>
+            <pre><code>
+<span class="code-line"><span class="code-property">VOCAB_SIZE</span> = <span class="code-number">8192</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># BPE split pattern (GPT-4 style)</span></span>
+<span class="code-line"><span class="code-property">SPLIT_PATTERN</span> = <span class="code-string">r"""'(?i:[sdmt]|ll|ve|re)|...</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">The vocabulary has 8,192 unique tokens — each word or sub-word chunk gets a unique ID between 0 and 8191.</p>
+              <p class="tl">The split pattern defines the rules for chopping text. It handles contractions ("don't" → "don" + "'t"), numbers, punctuation, and whitespace in a GPT-4-inspired way.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent animate-in">
+          <div class="callout-icon">🎓</div>
+          <div class="callout-content">
+            <strong>Why 8,192 tokens?</strong> Larger vocabularies mean fewer tokens per sentence (more efficient), but a bigger lookup table. Autoresearch uses 8,192 — small by modern standards, which makes training fast. GPT-4 uses ~100,000.
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Attention -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The magic ingredient: Attention</h2>
+        <p>The key innovation in GPT is <span class="term" data-definition="Attention is a mechanism that lets each token look back at all previous tokens and decide which ones matter most for predicting the next word. 'The bank by the river' — when predicting 'river', attention helps the model notice 'bank' means a riverbank here, not a financial institution.">attention</span>. Every word can look back at every previous word and decide how much it matters.</p>
+        <p>The code below shows the attention calculation in autoresearch — with two special tricks added on top:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 80-96)</span>
+            <pre><code>
+<span class="code-line">q = <span class="code-function">self.c_q</span>(x).<span class="code-function">view</span>(B, T, <span class="code-keyword">self</span>.n_head, <span class="code-keyword">self</span>.head_dim)</span>
+<span class="code-line">k = <span class="code-function">self.c_k</span>(x).<span class="code-function">view</span>(B, T, <span class="code-keyword">self</span>.n_kv_head, <span class="code-keyword">self</span>.head_dim)</span>
+<span class="code-line">v = <span class="code-function">self.c_v</span>(x).<span class="code-function">view</span>(B, T, <span class="code-keyword">self</span>.n_kv_head, <span class="code-keyword">self</span>.head_dim)</span>
+<span class="code-line"></span>
+<span class="code-line">q, k = <span class="code-function">apply_rotary_emb</span>(q, cos, sin), <span class="code-function">apply_rotary_emb</span>(k, cos, sin)</span>
+<span class="code-line">q, k = <span class="code-function">norm</span>(q), <span class="code-function">norm</span>(k)</span>
+<span class="code-line"></span>
+<span class="code-line">y = fa3.<span class="code-function">flash_attn_func</span>(q, k, v, causal=<span class="code-keyword">True</span>, window_size=window_size)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl"><strong>q</strong> = "Query" — what is each token looking for?</p>
+              <p class="tl"><strong>k</strong> = "Key" — what does each token advertise about itself?</p>
+              <p class="tl"><strong>v</strong> = "Value" — what information does each token contribute when found relevant?</p>
+              <p class="tl">Apply rotary position encoding — a way to encode word position using rotation math instead of simple position numbers. Helps the model generalize to longer sequences.</p>
+              <p class="tl">Normalize q and k — prevents numbers from getting too large, which destabilizes training.</p>
+              <p class="tl">Run Flash Attention 3 — a highly optimized GPU kernel for the attention calculation. "Causal" means each token can only see the past, not the future.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Sliding window -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The "SSSL" window pattern</h2>
+        <p>Autoresearch uses a special trick: not all layers look at the full sequence. Most layers use a <span class="term" data-definition="Sliding window attention means each token only attends to the N most recent tokens, not the entire history. This is faster because it reduces computation while still allowing reasonable context.">sliding window</span> to save computation. The <span class="term" data-definition="The window_pattern string controls which layers use full attention (L = long) versus sliding window (S = short). SSSL means: 3 layers use short windows, then 1 uses full attention — then repeat.">window pattern</span> <code>SSSL</code> alternates between short and long windows:</p>
+
+        <div class="pattern-cards stagger-children animate-in">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-2);">
+            <div class="pattern-icon" style="font-size: 1.5rem;">🔭</div>
+            <div class="pattern-title">S — Short window</div>
+            <div class="pattern-desc">Each token sees only the nearest 1,024 tokens (half the sequence). Efficient. Good for local patterns like grammar.</div>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-1);">
+            <div class="pattern-icon" style="font-size: 1.5rem;">🔬</div>
+            <div class="pattern-title">L — Long window</div>
+            <div class="pattern-desc">Each token sees the full 2,048 token context. Expensive. Good for long-range reasoning. Used in every 4th layer (and always last).</div>
+          </div>
+        </div>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 40, 196-206)</span>
+            <pre><code>
+<span class="code-line"><span class="code-property">window_pattern</span>: <span class="code-function">str</span> = <span class="code-string">"SSSL"</span></span>
+<span class="code-line"></span>
+<span class="code-line">long_window = config.sequence_len      <span class="code-comment"># 2048</span></span>
+<span class="code-line">short_window = long_window // <span class="code-number">2</span>       <span class="code-comment"># 1024</span></span>
+<span class="code-line">window_sizes[-<span class="code-number">1</span>] = (long_window, <span class="code-number">0</span>)  <span class="code-comment"># last layer always full</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">The default pattern is "SSSL": short, short, short, long — repeating across all 8 layers.</p>
+              <p class="tl">Full context is 2,048 tokens.</p>
+              <p class="tl">Short window is half: 1,024 tokens.</p>
+              <p class="tl">The last layer always uses full attention — a deliberate override to ensure the final prediction has access to all context.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Check your understanding</h2>
+
+        <div class="quiz-container" id="quiz-module3">
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Exactly. Changing WINDOW_PATTERN from SSSL to LLLL would make every layer use full attention — which captures more context but costs more computation, potentially slowing down training."
+               data-explanation-wrong="Think about what the pattern controls: it decides which layers use short vs. full attention windows. Changing it to all-L would change how much context each layer sees.">
+            <h3 class="quiz-question">An agent changes WINDOW_PATTERN from "SSSL" to "LLLL" in train.py. What is the likely effect?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model trains faster, since L is simpler than S</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Every layer now uses full context — potentially better quality, but slower and using more GPU memory</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model ignores all previous tokens — it becomes random</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-a"
+               data-explanation-right="Right! More layers = more parameters = more capacity to learn, but also more computation per step. In a fixed 5-minute budget, deeper models might take fewer total steps."
+               data-explanation-wrong="Consider what DEPTH controls — the number of transformer blocks stacked on top of each other. More blocks means more parameters, but also slower computation per step.">
+            <h3 class="quiz-question">The AI changes DEPTH from 8 to 12. What is the trade-off?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>More layers = more capacity to learn complex patterns, but slower per step — potentially fewer total steps in 5 minutes</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>More layers = same capacity but faster, because each layer processes tokens in parallel</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>DEPTH has no effect on model quality — it only changes memory usage</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>

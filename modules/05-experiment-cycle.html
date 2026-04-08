@@ -1,0 +1,248 @@
+<section class="module" id="module-5" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">05</span>
+      <h1 class="module-title">The Experiment Cycle</h1>
+      <p class="module-subtitle">How to read results, steer the agent, and become a better research director.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: The experiment loop -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The keep-or-discard loop</h2>
+        <p>Each experiment is a git commit. The agent follows a strict protocol — like a scientist recording results in a lab notebook before deciding what to try next:</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-actor-1","label":"Agent reads program.md and forms a hypothesis: what to try next"},
+          {"highlight":"flow-actor-2","label":"Agent edits train.py and git-commits the change","packet":true,"from":"actor-1","to":"actor-2"},
+          {"highlight":"flow-actor-3","label":"uv run train.py — GPU trains for exactly 5 minutes","packet":true,"from":"actor-2","to":"actor-3"},
+          {"highlight":"flow-actor-4","label":"Agent reads val_bpb from the log — did it improve?","packet":true,"from":"actor-3","to":"actor-4"},
+          {"highlight":"flow-actor-1","label":"If better: keep the commit and move forward. If worse: git reset and try something else.","packet":true,"from":"actor-4","to":"actor-1"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-1" style="border-color: var(--color-actor-1)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-1)">💡</div>
+              <span>Hypothesis</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-2" style="border-color: var(--color-actor-2)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-2)">✏️</div>
+              <span>Modify + Commit</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-3" style="border-color: var(--color-actor-3)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-3)">⚡</div>
+              <span>Train 5 min</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-4" style="border-color: var(--color-actor-4)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-4)">📊</div>
+              <span>Measure</span>
+            </div>
+          </div>
+          <div class="flow-packet" id="flow-packet"></div>
+          <div class="flow-step-label" id="flow-label">Click "Next Step" to trace one full experiment</div>
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Next Step</button>
+            <button class="btn flow-reset-btn">Restart</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Reading results.tsv -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Reading the experiment log</h2>
+        <p>Every experiment is recorded in <code>results.tsv</code> — a tab-separated table the agent maintains. Reading it tells you exactly what the AI has been trying:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">results.tsv</span>
+            <pre><code>
+<span class="code-line"><span class="code-property">commit    val_bpb  memory_gb  status   description</span></span>
+<span class="code-line"><span class="code-function">a1b2c3d</span>   <span class="code-number">0.997900</span>  <span class="code-number">44.0</span>    keep     baseline</span>
+<span class="code-line"><span class="code-function">b2c3d4e</span>   <span class="code-number">0.993200</span>  <span class="code-number">44.2</span>    keep     increase MATRIX_LR to 0.04</span>
+<span class="code-line"><span class="code-function">c3d4e5f</span>   <span class="code-number">1.005000</span>  <span class="code-number">44.0</span>    discard  switch to GeLU activation</span>
+<span class="code-line"><span class="code-function">d4e5f6g</span>   <span class="code-number">0.000000</span>  <span class="code-number">0.0</span>     crash    double model width (OOM)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">Column headers. Each row is one experiment.</p>
+              <p class="tl">Baseline run — the unmodified code scored 0.9979. This is the benchmark everything is compared against.</p>
+              <p class="tl">Raising the learning rate for matrices improved things slightly (0.9932). Kept.</p>
+              <p class="tl">Switching the activation function made things worse (higher is worse). Discarded — git reset to previous state.</p>
+              <p class="tl">Doubling model width ran out of GPU memory (OOM). Logged as crash, val_bpb = 0.0 (placeholder). Reverted.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: How to write a better program.md -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Writing a better research strategy</h2>
+        <p>The quality of your <code>program.md</code> determines the quality of overnight research. Here is what separates a vague memo from a sharp one:</p>
+
+        <div class="pattern-cards stagger-children animate-in">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-error);">
+            <div class="pattern-icon">❌</div>
+            <div class="pattern-title">Vague memo</div>
+            <div class="pattern-desc">"Try to make the model better. Explore different things and see what works."</div>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-success);">
+            <div class="pattern-icon">✅</div>
+            <div class="pattern-title">Sharp memo</div>
+            <div class="pattern-desc">"Focus only on optimizer hyperparameters tonight. Try MATRIX_LR in [0.02, 0.04, 0.06] and WEIGHT_DECAY in [0.1, 0.2, 0.3]. Do not change model architecture. Discard any experiment using more than 60 GB VRAM."</div>
+          </div>
+        </div>
+
+        <div class="icon-rows animate-in" style="margin-top: var(--space-8);">
+          <div class="icon-row">
+            <span class="icon-circle">🎯</span>
+            <div><strong>Scope clearly</strong> — tell the agent exactly which parameters to explore and which to leave alone</div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🚧</span>
+            <div><strong>Set constraints</strong> — VRAM limits, minimum acceptable val_bpb thresholds, or banned techniques</div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">📐</span>
+            <div><strong>Give ranges</strong> — instead of "try different learning rates," give specific values to explore</div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🔬</span>
+            <div><strong>Share a hypothesis</strong> — "I think the model is too small for this dataset — focus on width before depth"</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Debugging when things go wrong -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">When things go wrong</h2>
+        <p>Crashes and bad results are normal. Here is how to diagnose them:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 570-573)</span>
+            <pre><code>
+<span class="code-line"><span class="code-comment"># Fast fail: abort if loss is exploding or NaN</span></span>
+<span class="code-line"><span class="code-keyword">if</span> math.<span class="code-function">isnan</span>(train_loss_f) <span class="code-keyword">or</span> train_loss_f &gt; <span class="code-number">100</span>:</span>
+<span class="code-line">    <span class="code-function">print</span>(<span class="code-string">"FAIL"</span>)</span>
+<span class="code-line">    <span class="code-function">exit</span>(<span class="code-number">1</span>)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">This safety check runs every step.</p>
+              <p class="tl">If the loss becomes "not a number" (NaN) or explodes past 100, something went badly wrong — probably the learning rate is too high.</p>
+              <p class="tl">Print a clear failure message and stop immediately. No point wasting 5 minutes training a broken experiment.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pattern-cards stagger-children animate-in">
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">💥</div>
+            <div class="pattern-title">Loss = NaN</div>
+            <div class="pattern-desc">Usually means learning rate is too high. Numbers overflowed. Tell the agent to reduce LR or add gradient clipping.</div>
+          </div>
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">🚨</div>
+            <div class="pattern-title">OOM (Out of Memory)</div>
+            <div class="pattern-desc">Model or batch too large for GPU. Reduce DEVICE_BATCH_SIZE, DEPTH, or model width.</div>
+          </div>
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">📈</div>
+            <div class="pattern-title">val_bpb went up</div>
+            <div class="pattern-desc">The change made things worse. The agent should git reset to the previous good commit and try a different hypothesis.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Final quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Final challenge</h2>
+
+        <div class="quiz-container" id="quiz-module5">
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Exactly right. The experiment loop keeps a strict chain — baseline first, then each experiment is compared to the current best. Skipping the baseline means you have no reference point, so you cannot know if anything actually improved."
+               data-explanation-wrong="The baseline is critical in autoresearch. Without it, you have no reference point. Every subsequent val_bpb value is meaningless without knowing what the unmodified code scored.">
+            <h3 class="quiz-question">You start an autoresearch run and the agent skips the baseline (does not run the unmodified train.py first). Why is this a problem?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>No problem — the agent can compare experiments against each other without a baseline</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>You have no reference point — you cannot know if any change is actually better than the default code</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The agent will crash on the second experiment because results.tsv is empty</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-a"
+               data-explanation-right="Correct. program.md is the steering wheel. Adding a specific focus — like avoiding architecture changes — directly shapes what hypotheses the agent forms. This is the highest-leverage thing you can do as a research director."
+               data-explanation-wrong="Remember: the only file you control is program.md. Editing train.py yourself would mean doing the agent job manually — better to give the agent better instructions and let it do the work.">
+            <h3 class="quiz-question">After 20 experiments, the agent keeps trying architecture changes but none of them improve val_bpb. What is the best next step for you, the research director?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Update program.md to explicitly tell the agent to stop changing architecture and focus on optimizer hyperparameters instead</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Edit train.py yourself to set the architecture you want, then let the agent continue from there</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Delete results.tsv and restart from scratch — the agent must be confused</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Exactly. The simplicity criterion in program.md explicitly says: a small improvement that adds ugly complexity is not worth it. Removing code and getting equal results is a win. This is good research hygiene."
+               data-explanation-wrong="Re-read the simplicity criterion in program.md: simpler is better all else being equal. The agent should prefer equal performance with less code over marginally better performance with more complexity.">
+            <h3 class="quiz-question">An experiment removes 30 lines of code and achieves val_bpb = 0.9979 — identical to the baseline. Should the agent keep or discard this change?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Discard — it did not improve val_bpb, so it has no value</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Discard — identical performance means the code is equivalent, no reason to change</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Keep — per the simplicity criterion, removing code with equal performance is a simplification win</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+        </div>
+
+        <div class="callout callout-accent animate-in" style="margin-top: var(--space-8);">
+          <div class="callout-icon">🎓</div>
+          <div class="callout-content">
+            <strong>You made it!</strong> You now understand how autoresearch works end-to-end — from the three files, through the GPT model architecture, the training loop, the MuonAdamW optimizer, and the keep-or-discard experiment cycle. Use this knowledge to write sharper strategy memos, read experiment logs with confidence, and catch when the AI is making bad decisions. That is the superpower.
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>

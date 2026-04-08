@@ -1,0 +1,246 @@
+<section class="module" id="module-4" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">04</span>
+      <h1 class="module-title">The Training Loop</h1>
+      <p class="module-subtitle">How the model gets smarter — one mistake at a time.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: The feedback loop -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Learning from mistakes</h2>
+        <p>Training a language model is like learning to throw darts. You throw, see where it lands, and adjust. Repeat thousands of times. The model does this with text:</p>
+
+        <div class="step-cards stagger-children animate-in">
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-accent);">1</div>
+            <div class="step-body">
+              <strong>Forward pass</strong> — Feed a batch of text into the model. It predicts the next token for every position.
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-accent);">2</div>
+            <div class="step-body">
+              <strong>Loss calculation</strong> — Compare predictions to reality. How wrong was the model? This is the <span class="term" data-definition="Loss is a number that measures how wrong the model's predictions are. High loss = very wrong. Low loss = quite good. The optimizer's job is to make loss go down.">loss</span>.
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-accent);">3</div>
+            <div class="step-body">
+              <strong>Backward pass</strong> — Calculate which parameters caused the mistakes. This is <span class="term" data-definition="Backpropagation (or backprop) is the algorithm that figures out which parameters in the model contributed most to the errors. It works backward from the loss to assign blame to each number.">backpropagation</span>.
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-accent);">4</div>
+            <div class="step-body">
+              <strong>Optimizer step</strong> — Nudge all parameters slightly in the direction that reduces loss. The <span class="term" data-definition="An optimizer is the algorithm that updates the model's parameters after backprop. It decides how big each nudge should be. MuonAdamW is autoresearch's custom optimizer.">optimizer</span> does this.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: MuonAdamW -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The custom optimizer: MuonAdamW</h2>
+        <p>Autoresearch uses a <em>hybrid optimizer</em> — two optimizers stitched together, each handling different types of parameters:</p>
+
+        <div class="pattern-cards stagger-children animate-in">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-1);">
+            <div class="pattern-icon">🌀</div>
+            <div class="pattern-title">Muon</div>
+            <div class="pattern-desc">For the big 2D <span class="term" data-definition="A matrix is a rectangular grid of numbers. In a neural network, the weight matrices are the main learnable parameters — they transform activations from one representation to another.">weight matrices</span> (attention layers, feed-forward layers). Uses an orthogonalization trick to keep updates geometrically clean. Tends to converge faster than AdamW for matrices.</div>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-2);">
+            <div class="pattern-icon">⚡</div>
+            <div class="pattern-title">AdamW</div>
+            <div class="pattern-desc">For embeddings, the output head, and scalar parameters. The standard workhorse optimizer. Uses moving averages of gradients and squared gradients to adapt the learning rate per-parameter.</div>
+          </div>
+        </div>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 256-264)</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">for</span> shape <span class="code-keyword">in</span> <span class="code-function">sorted</span>({p.shape <span class="code-keyword">for</span> p <span class="code-keyword">in</span> matrix_params}):</span>
+<span class="code-line">    group_params = [p <span class="code-keyword">for</span> p <span class="code-keyword">in</span> matrix_params <span class="code-keyword">if</span> p.shape == shape]</span>
+<span class="code-line">    param_groups.<span class="code-function">append</span>(<span class="code-function">dict</span>(</span>
+<span class="code-line">        kind=<span class="code-string">'muon'</span>, params=group_params, lr=matrix_lr,</span>
+<span class="code-line">        momentum=<span class="code-number">0.95</span>, ns_steps=<span class="code-number">5</span>, beta2=<span class="code-number">0.95</span>,</span>
+<span class="code-line">    ))</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">Group all the matrix parameters by their shape (dimensions).</p>
+              <p class="tl">For each group of same-shaped matrices...</p>
+              <p class="tl">...add a Muon optimizer entry...</p>
+              <p class="tl">...using Muon with momentum 0.95 and 5 Newton-Schulz orthogonalization steps.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Learning rate schedule -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The learning rate schedule</h2>
+        <p>The <span class="term" data-definition="Learning rate controls the size of each parameter update. Too high and training is unstable; too low and it is slow. A schedule varies the learning rate over time.">learning rate</span> — how big each nudge is — changes throughout training. Think of it like a contractor who works fast at first, then slows down for precise finishing work.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 518-525)</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">get_lr_multiplier</span>(progress):</span>
+<span class="code-line">    <span class="code-keyword">if</span> progress &lt; WARMUP_RATIO:</span>
+<span class="code-line">        <span class="code-keyword">return</span> progress / WARMUP_RATIO</span>
+<span class="code-line">    <span class="code-keyword">elif</span> progress &lt; <span class="code-number">1.0</span> - WARMDOWN_RATIO:</span>
+<span class="code-line">        <span class="code-keyword">return</span> <span class="code-number">1.0</span></span>
+<span class="code-line">    <span class="code-keyword">else</span>:</span>
+<span class="code-line">        cooldown = (<span class="code-number">1.0</span> - progress) / WARMDOWN_RATIO</span>
+<span class="code-line">        <span class="code-keyword">return</span> cooldown * <span class="code-number">1.0</span> + (<span class="code-number">1</span> - cooldown) * FINAL_LR_FRAC</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">This function returns a multiplier for the learning rate, based on how far through training we are (0 = start, 1 = end).</p>
+              <p class="tl">During warmup (early phase): ramp up gradually from 0 to full speed.</p>
+              <p class="tl">During the main phase: run at full learning rate.</p>
+              <p class="tl">During cooldown (last 50%): gradually slow down to 0. This "warmdown" lets the model fine-tune its weights at the end of training.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent animate-in">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong>Why warmdown?</strong> At the end of training, the model is close to a good solution. A large learning rate would cause it to overshoot. Cooling down the rate is like a runner slowing to a jog before stopping — prevents overshooting the finish line.
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Group chat of the training loop -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The training loop in action</h2>
+        <p>Here is what happens inside the 5-minute training run, step by step:</p>
+
+        <div class="chat-window" id="chat-module4">
+          <div class="chat-messages">
+            <div class="chat-message" data-msg="0" data-sender="loop" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">🔄</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">Training Loop</span>
+                <p>Loading a batch of 128 text sequences, each 2048 tokens long. Sending to GPU...</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="1" data-sender="model" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-1)">🧠</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-1)">GPT Model</span>
+                <p>Running forward pass through all 8 layers. Generating predictions for every token position...</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="2" data-sender="loss" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3)">📉</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3)">Loss Function</span>
+                <p>Comparing predictions to actual next tokens. Loss = 2.34. Running backpropagation — tracing which weights caused the errors...</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="3" data-sender="optimizer" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-4)">⚡</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-4)">MuonAdamW</span>
+                <p>Got the gradients. Running Muon on attention matrices (orthogonalization + update). Running AdamW on embeddings. Weights updated!</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="4" data-sender="loop" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">🔄</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">Training Loop</span>
+                <p>Step 47 done. 4 min 12 sec remaining. Loading next batch... Loss trending down: 2.31. MFU: 41%.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="5" data-sender="loop" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">🔄</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">Training Loop</span>
+                <p>Time is up! 300 seconds elapsed. Running final evaluation on validation set... val_bpb = 0.9821. Printing summary.</p>
+              </div>
+            </div>
+          </div>
+          <div class="chat-typing" style="display:none">
+            <div class="chat-avatar">?</div>
+            <div class="chat-typing-dots">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+          </div>
+          <div class="chat-controls">
+            <button class="btn chat-next-btn">Next Message</button>
+            <button class="btn chat-all-btn">Play All</button>
+            <button class="btn chat-reset-btn">Replay</button>
+            <span class="chat-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Check your understanding</h2>
+
+        <div class="quiz-container" id="quiz-module4">
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Exactly. MFU (Model FLOP Utilization) measures how much of the GPU theoretical peak is being used. 40% means there is headroom — the agent might try increasing batch size or model size to squeeze more out of the GPU."
+               data-explanation-wrong="MFU (Model FLOP Utilization) is about GPU efficiency, not model quality. It tells you how much of the GPU is being used versus its theoretical peak. This is a signal about compute efficiency, not the model.">
+            <h3 class="quiz-question">The experiment log shows mfu_percent = 40%. What does this tell you, and what might you suggest to the agent?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model is 40% accurate — you should increase training time</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>40% of the dataset has been used — increase num_shards</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The GPU is at 40% of peak efficiency — there may be room to try a larger model or bigger batch size</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Correct. The learning rate schedule in autoresearch has no warmup by default (WARMUP_RATIO = 0.0), and a 50% warmdown. Changing WARMDOWN_RATIO to 0.0 would remove the gentle cooldown at the end, which often hurts final quality."
+               data-explanation-wrong="Think about what warmdown does: it gradually reduces the learning rate at the end of training so the model can fine-tune without overshooting. Removing it might hurt the final val_bpb.">
+            <h3 class="quiz-question">An agent sets WARMDOWN_RATIO = 0.0 (no cooldown). What is the likely effect?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Training becomes more stable because the learning rate stays constant throughout</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Final quality may suffer — the model never gets a chance to gently settle into a good solution</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The experiment runs faster, because the optimizer skips the cooldown phase</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Try Again</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>

@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autoresearch: How AI Does Science While You Sleep</title>
+
+  <!-- Google Fonts: Bricolage Grotesque · DM Sans · JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #D4A843;
+      --color-accent-hover: #BF9530;
+      --color-accent-light: #FDF5E0;
+      --color-accent-muted: #E0C070;
+    }
+
+    /* ── PATCH: missing / corrected classes ── */
+
+    /* callout inner body — works with or without <p> wrapper */
+    .callout-content {
+      font-size: var(--text-sm);
+      line-height: var(--leading-normal);
+      color: var(--color-text);
+      flex: 1;
+    }
+    .callout-content strong { font-weight: 700; }
+    .callout-content p { margin: 0; color: var(--color-text-secondary); }
+
+    /* secondary text spans */
+    .text-secondary { color: var(--color-text-secondary); font-size: var(--text-sm); }
+
+    /* module body — structural only */
+    .module-body { display: flex; flex-direction: column; gap: 0; }
+
+    /* term tooltips — triggered by main.js on .term[data-definition] */
+    .term {
+      border-bottom: 1.5px dashed var(--color-accent-muted);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .term-tooltip {
+      position: fixed;
+      z-index: 9999;
+      background: var(--color-text);
+      color: #fff;
+      font-size: var(--text-xs);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      max-width: 260px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+    .term-tooltip.visible { opacity: 1; }
+
+    /* icon-circle as span needs display:flex override */
+    span.icon-circle {
+      display: inline-flex;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      background: var(--color-accent-light);
+    }
+
+    /* step-body direct strong (not wrapped in p) */
+    .step-body {
+      flex: 1;
+      font-size: var(--text-sm);
+      line-height: var(--leading-normal);
+    }
+    .step-body strong { display: inline; font-weight: 600; }
+
+    /* visual-file-tree needs no special CSS — inline styles handle it */
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">Autoresearch: How AI Does Science While You Sleep</span>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="The Big Idea" role="tab" aria-label="Module 1: The Big Idea"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="The Three Files" role="tab" aria-label="Module 2: The Three Files"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="Inside the Brain" role="tab" aria-label="Module 3: Inside the Brain"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="The Training Loop" role="tab" aria-label="Module 4: The Training Loop"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="The Experiment Cycle" role="tab" aria-label="Module 5: The Experiment Cycle"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<section class="module" id="module-1" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">01</span>
+      <h1 class="module-title">The Big Idea</h1>
+      <p class="module-subtitle">What if an AI could run its own science experiments — all night, while you sleep?</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: What is autoresearch? -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Science used to require humans</h2>
+        <p>A researcher hypothesizes, tests, measures, adjusts. Repeat — maybe 10 times a day if you're fast. The bottleneck isn't ideas. It's time.</p>
+        <p><strong>Autoresearch flips this.</strong> You write down your research strategy in plain language, hand it to an <span class="term" data-definition="An AI agent is a program that can take actions autonomously — reading files, running code, making decisions — without a human clicking each step.">AI agent</span>, and go to bed. By morning, it has run 100 experiments and found what works.</p>
+
+        <div class="pattern-cards stagger-children animate-in" style="margin-top: var(--space-8);">
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">🧑‍🔬</div>
+            <div class="pattern-title">Old way</div>
+            <div class="pattern-desc">Human researcher runs 10–20 experiments per day. Each one takes manual setup, waiting, reading results, making a decision.</div>
+          </div>
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">🤖</div>
+            <div class="pattern-title">Autoresearch way</div>
+            <div class="pattern-desc">AI agent runs ~100 experiments overnight. Modifies code, trains for 5 minutes, checks result, keeps or discards — no human required.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: The core loop -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The overnight research loop</h2>
+        <p>Think of it like a night-shift lab assistant who never gets tired. Here's what happens every 5 minutes, all night long:</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-actor-1","label":"Agent reads your strategy memo (program.md) and gets an idea"},
+          {"highlight":"flow-actor-2","label":"Agent edits train.py — tweaks the model or optimizer","packet":true,"from":"actor-1","to":"actor-2"},
+          {"highlight":"flow-actor-3","label":"GPU trains the model for exactly 5 minutes","packet":true,"from":"actor-2","to":"actor-3"},
+          {"highlight":"flow-actor-4","label":"System measures result: val_bpb (lower = better)","packet":true,"from":"actor-3","to":"actor-4"},
+          {"highlight":"flow-actor-1","label":"Agent decides: keep the change or revert and try something else","packet":true,"from":"actor-4","to":"actor-1"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-1" style="border-color: var(--color-actor-1)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-1)">🤖</div>
+              <span>AI Agent</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-2" style="border-color: var(--color-actor-2)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-2)">📝</div>
+              <span>train.py</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-3" style="border-color: var(--color-actor-3)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-3)">⚡</div>
+              <span>GPU</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-4" style="border-color: var(--color-actor-4)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-4)">📊</div>
+              <span>Evaluator</span>
+            </div>
+          </div>
+          <div class="flow-packet" id="flow-packet"></div>
+          <div class="flow-step-label" id="flow-label">Click "Next Step" to trace one experiment</div>
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Next Step</button>
+            <button class="btn flow-reset-btn">Restart</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Why this matters for vibe coders -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Why this matters — even if you never touch the code</h2>
+
+        <div class="callout callout-accent animate-in">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong>The key insight:</strong> In autoresearch, <em>you</em> are the research director. The AI is your lab. You write <code>program.md</code> — a plain-language memo describing your research strategy. That memo is the only thing you control. Understanding the code helps you write a better memo.
+          </div>
+        </div>
+
+        <p style="margin-top: var(--space-6);">Knowing how autoresearch works lets you:</p>
+
+        <div class="icon-rows animate-in">
+          <div class="icon-row">
+            <span class="icon-circle">🎯</span>
+            <div>
+              <strong>Write better strategy memos</strong>
+              <span class="text-secondary"> — tell the AI which hyperparameters to explore, which constraints to respect, which patterns to try</span>
+            </div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🔍</span>
+            <div>
+              <strong>Read the experiment logs</strong>
+              <span class="text-secondary"> — understand what val_bpb means and whether a change is actually significant</span>
+            </div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🚨</span>
+            <div>
+              <strong>Catch bad AI decisions</strong>
+              <span class="text-secondary"> — spot when the agent is exploring dead ends or making architecturally silly choices</span>
+            </div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🔧</span>
+            <div>
+              <strong>Fork and adapt it</strong>
+              <span class="text-secondary"> — point autoresearch at a different dataset, model, or research question</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: The metric -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The one number that matters: val_bpb</h2>
+        <p>Every experiment produces one number: <strong>val_bpb</strong> — <span class="term" data-definition="Validation bits-per-byte. Measures how many bits of information the model needs to predict each byte of text. Lower is better — it means the model is more confident and accurate.">validation bits-per-byte</span>. Lower is better.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">OUTPUT</span>
+            <pre><code>
+<span class="code-line"><span class="code-property">val_bpb</span>:          <span class="code-number">0.997900</span></span>
+<span class="code-line"><span class="code-property">training_seconds</span>: <span class="code-number">300.1</span></span>
+<span class="code-line"><span class="code-property">peak_vram_mb</span>:     <span class="code-number">45060.2</span></span>
+<span class="code-line"><span class="code-property">mfu_percent</span>:      <span class="code-number">39.80</span></span>
+<span class="code-line"><span class="code-property">num_steps</span>:        <span class="code-number">953</span></span>
+<span class="code-line"><span class="code-property">num_params_M</span>:     <span class="code-number">50.3</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">The model scored 0.9979 — this is the key metric. Lower wins.</p>
+              <p class="tl">Training ran for exactly 5 minutes (300 seconds), as designed.</p>
+              <p class="tl">It used ~44 GB of GPU memory. (H100 has 80 GB, so there is headroom.)</p>
+              <p class="tl">The GPU was busy 40% of its theoretical maximum — room for efficiency gains.</p>
+              <p class="tl">Took 953 optimizer steps in 5 minutes.</p>
+              <p class="tl">The model has 50 million trainable parameters.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-info animate-in">
+          <div class="callout-icon">🧮</div>
+          <div class="callout-content">
+            <strong>Why bits-per-byte?</strong> Unlike loss numbers, <span class="term" data-definition="Bits-per-byte is a way to measure language model quality that doesn't depend on vocabulary size. A model with 8,000 tokens and one with 32,000 tokens can be fairly compared.">BPB</span> is <em>vocab-size independent</em>. If the agent changes the vocabulary size, the metric is still comparable. This is the kind of subtle engineering choice that makes autoresearch rigorous.
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Check your understanding</h2>
+
+        <div class="quiz-container" id="quiz-module1">
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Exactly! program.md is your lever. The AI reads it and decides what experiments to run based on your guidance — so a better memo leads to smarter experiments."
+               data-explanation-wrong="Not quite. program.md is actually the most important file for a research director — it is the only file you control, and it shapes every decision the AI makes.">
+            <h3 class="quiz-question">You want the AI agent to focus on exploring smaller model sizes tonight. Where do you put this instruction?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Edit train.py directly to set DEPTH = 4</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Edit prepare.py to change the time budget</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Write it in program.md — tell the agent your hypothesis and what to explore</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Change the TIME_BUDGET constant in prepare.py</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Right! Lower val_bpb means the model is making better predictions — it needs fewer bits to describe each byte of text. That means it has learned more."
+               data-explanation-wrong="Almost — but val_bpb measures model quality, not speed. Training always runs for exactly 5 minutes. Lower val_bpb means better model predictions.">
+            <h3 class="quiz-question">An experiment finishes with val_bpb = 0.981, compared to the baseline of 0.998. What does this mean?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model trained faster than usual</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model improved — lower val_bpb is better, so this is a win worth keeping</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model got worse — 0.981 is less than 0.998</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+<section class="module" id="module-2" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">02</span>
+      <h1 class="module-title">The Three Files</h1>
+      <p class="module-subtitle">Autoresearch is just three files. Knowing who does what lets you direct the whole show.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Visual file tree -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">A lab with three rooms</h2>
+        <p>Imagine a research lab with three rooms. Each room has a strict job — and only one of them is yours to configure.</p>
+
+        <div class="visual-file-tree animate-in" style="margin: var(--space-8) 0; background: var(--color-bg-code); border-radius: var(--radius-md); padding: var(--space-6); font-family: var(--font-mono); font-size: var(--text-sm);">
+          <div style="color: #CDD6F4; margin-bottom: var(--space-4);">📁 autoresearch/</div>
+          <div style="padding-left: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3);">
+            <div style="display: flex; align-items: flex-start; gap: var(--space-4);">
+              <span style="color: var(--color-actor-1);">📋 program.md</span>
+              <span style="color: #6C7086; font-size: var(--text-xs); margin-top: 2px;">← YOU edit this. Research strategy memo for the AI.</span>
+            </div>
+            <div style="display: flex; align-items: flex-start; gap: var(--space-4);">
+              <span style="color: var(--color-actor-2);">🧪 train.py</span>
+              <span style="color: #6C7086; font-size: var(--text-xs); margin-top: 2px;">← AI edits this. The model, optimizer, training loop.</span>
+            </div>
+            <div style="display: flex; align-items: flex-start; gap: var(--space-4);">
+              <span style="color: #6C7086;">🔒 prepare.py</span>
+              <span style="color: #6C7086; font-size: var(--text-xs); margin-top: 2px;">← Nobody edits this. Fixed equipment: data, tokenizer, evaluation.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pattern-cards stagger-children animate-in">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-1);">
+            <div class="pattern-icon">📋</div>
+            <div class="pattern-title">program.md</div>
+            <div class="pattern-desc"><em>The boss memo.</em> You write the research strategy here in plain language. The AI reads it before each experiment.</div>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-2);">
+            <div class="pattern-icon">🧪</div>
+            <div class="pattern-title">train.py</div>
+            <div class="pattern-desc"><em>The experiment notebook.</em> The AI modifies this file — changing model architecture, optimizer settings, hyperparameters.</div>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid #6C7086;">
+            <div class="pattern-icon">🔒</div>
+            <div class="pattern-title">prepare.py</div>
+            <div class="pattern-desc"><em>The lab equipment.</em> Downloads data, trains the tokenizer, and defines the evaluation metric. Permanently fixed.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: program.md translation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">program.md — your only lever</h2>
+        <p>This file is deceptively simple. It is written in plain language, but every word shapes how the AI behaves all night.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">program.md</span>
+            <pre><code>
+<span class="code-line"><span class="code-comment">## Experimentation</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-string">The goal is simple: get the lowest val_bpb.</span></span>
+<span class="code-line"><span class="code-string">Everything is fair game: change the architecture,</span></span>
+<span class="code-line"><span class="code-string">the optimizer, the hyperparameters, the batch size,</span></span>
+<span class="code-line"><span class="code-string">the model size.</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-string">Simplicity criterion: All else being equal,</span></span>
+<span class="code-line"><span class="code-string">simpler is better.</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">This section gives the AI its mission brief.</p>
+              <p class="tl">The goal is clear: minimize the val_bpb score.</p>
+              <p class="tl">The AI has broad permission — it can change almost anything in train.py.</p>
+              <p class="tl">But there is a tiebreaker: if two approaches perform equally, prefer the simpler one. This prevents the AI from accumulating complex, fragile code.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent animate-in">
+          <div class="callout-icon">🎓</div>
+          <div class="callout-content">
+            <strong>Key vocab:</strong> <span class="term" data-definition="Hyperparameters are settings you choose before training begins — like learning rate, batch size, and model depth. The model does not learn these; you (or the AI) set them manually.">Hyperparameters</span> are the tuning knobs. Think of them like oven temperature when baking: they affect the outcome but are not part of the recipe itself.
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: prepare.py — why it is locked -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">prepare.py — why it is permanently locked</h2>
+        <p>prepare.py has one job the AI can never touch: define the <strong>ground truth measurement</strong>.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">prepare.py (line 30–31)</span>
+            <pre><code>
+<span class="code-line"><span class="code-property">MAX_SEQ_LEN</span> = <span class="code-number">2048</span>  <span class="code-comment"># context length</span></span>
+<span class="code-line"><span class="code-property">TIME_BUDGET</span> = <span class="code-number">300</span>   <span class="code-comment"># training time budget in seconds</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">The model can see at most 2048 tokens at once — like a reading window of ~1,500 words.</p>
+              <p class="tl">Every experiment gets exactly 300 seconds (5 minutes) of training — no more, no less. This is the fixed clock that makes experiments comparable.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-warning animate-in">
+          <div class="callout-icon">⚖️</div>
+          <div class="callout-content">
+            <strong>The fairness lock:</strong> If the AI could change the time budget or evaluation method, it could "cheat" — run longer and claim a better score. By locking prepare.py, every experiment is judged by the same ruler. This is scientific integrity, encoded in software.
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Group chat — how they talk -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The three files in conversation</h2>
+        <p>Watch how the files pass information to each other during a typical experiment:</p>
+
+        <div class="chat-window" id="chat-module2">
+          <div class="chat-messages">
+            <div class="chat-message" data-msg="0" data-sender="program" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-1)">📋</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-1)">program.md</span>
+                <p>Hey Agent — I want you to try increasing the model depth to 12 layers and see if it improves val_bpb. Keep it simple otherwise.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="1" data-sender="agent" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3)">🤖</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3)">AI Agent</span>
+                <p>Got it. Changing DEPTH = 8 to DEPTH = 12 in train.py. Committing the change now.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="2" data-sender="train" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">🧪</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">train.py</span>
+                <p>Updated! DEPTH = 12. Now building a model with 12 transformer layers. Starting training...</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="3" data-sender="prepare" style="display:none">
+              <div class="chat-avatar" style="background: #6C7086">🔒</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: #9E9790">prepare.py</span>
+                <p>Training done. Clock ran for exactly 300 seconds. Running evaluation on the pinned validation set...</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="4" data-sender="prepare" style="display:none">
+              <div class="chat-avatar" style="background: #6C7086">🔒</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: #9E9790">prepare.py</span>
+                <p>Result: val_bpb = 0.9821. (Baseline was 0.9979.) That is an improvement!</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="5" data-sender="agent" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3)">🤖</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3)">AI Agent</span>
+                <p>Logging to results.tsv: DEPTH=12, val_bpb=0.9821, status=keep. Moving on to the next experiment idea...</p>
+              </div>
+            </div>
+          </div>
+          <div class="chat-typing" style="display:none">
+            <div class="chat-avatar">?</div>
+            <div class="chat-typing-dots">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+          </div>
+          <div class="chat-controls">
+            <button class="btn chat-next-btn">Next Message</button>
+            <button class="btn chat-all-btn">Play All</button>
+            <button class="btn chat-reset-btn">Replay</button>
+            <span class="chat-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Check your understanding</h2>
+
+        <div class="quiz-container" id="quiz-module2">
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Exactly right. prepare.py is the immutable ground truth — nobody edits it. Modifying the evaluation method would let experiments cheat by changing the rules."
+               data-explanation-wrong="Not quite. Neither you nor the AI should edit prepare.py. It contains the locked evaluation harness that all experiments are judged against.">
+            <h3 class="quiz-question">You wake up and see the AI made a change to prepare.py overnight. What should you do?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Accept it — the AI probably found a better evaluation metric</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Revert it immediately — prepare.py must never be modified, those results cannot be trusted</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Keep it if val_bpb improved</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Correct! The research strategy lives in program.md. Telling the agent what to explore there is how you steer autoresearch without touching the code yourself."
+               data-explanation-wrong="Close, but the right place is program.md. That is the file the AI reads to understand your intent. Editing train.py directly would be doing the AI job yourself.">
+            <h3 class="quiz-question">You want the agent to focus only on optimizer changes tonight, not model architecture. Where do you write this?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Edit train.py and lock the DEPTH variable so the agent cannot change it</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Edit prepare.py to constrain training options</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Write it in program.md — tell the agent to explore only optimizer changes this run</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Try Again</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+<section class="module" id="module-3" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Inside the Brain</h1>
+      <p class="module-subtitle">How the GPT model turns text into predictions — one layer at a time.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: What is a language model -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The model is a very good guesser</h2>
+        <p>A <span class="term" data-definition="A language model is a program trained to predict what comes next in text. Given 'The cat sat on the...', it predicts 'mat' or 'floor' — with probabilities for each possible next word.">language model</span> does one thing: given a sequence of words, predict the next word. Do this repeatedly, and you get generated text.</p>
+        <p>Autoresearch trains a <strong>GPT</strong> — a specific type of language model. Here is what the architecture looks like:</p>
+
+        <div class="arch-diagram animate-in" style="margin: var(--space-8) 0;">
+          <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 600px; margin: 0 auto;">
+            <div class="arch-component" data-desc="Text gets split into tokens (chunks of ~4 characters each). Each token becomes a number." onclick="showArchDesc(this)" style="background: var(--color-accent-light); border: 2px solid var(--color-accent); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; text-align: center;">
+              <strong>1. Tokenizer</strong> — text → numbers
+            </div>
+            <div style="text-align: center; color: var(--color-accent); font-size: 1.5rem;">↓</div>
+            <div class="arch-component" data-desc="Each number is looked up in a big table and replaced with a vector — a list of 768 numbers that represent meaning. This is the 'embedding'." onclick="showArchDesc(this)" style="background: var(--color-info-light); border: 2px solid var(--color-info); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; text-align: center;">
+              <strong>2. Embedding</strong> — numbers → meaning vectors
+            </div>
+            <div style="text-align: center; color: var(--color-accent); font-size: 1.5rem;">↓</div>
+            <div class="arch-component" data-desc="12 identical blocks, each with an Attention layer and a Feed-Forward layer. Each block refines the model's understanding of the text." onclick="showArchDesc(this)" style="background: var(--color-success-light); border: 2px solid var(--color-success); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; text-align: center;">
+              <strong>3. Transformer Blocks × 8</strong> — refine understanding
+            </div>
+            <div style="text-align: center; color: var(--color-accent); font-size: 1.5rem;">↓</div>
+            <div class="arch-component" data-desc="The final layer converts the refined vectors back into probabilities for each possible next token. The highest probability wins." onclick="showArchDesc(this)" style="background: #f3e8ff; border: 2px solid var(--color-actor-3); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; text-align: center;">
+              <strong>4. Output Head</strong> — vectors → probability scores
+            </div>
+          </div>
+          <div class="arch-description" id="arch-desc" style="margin-top: var(--space-6); padding: var(--space-4); background: var(--color-surface); border-radius: var(--radius-md); border: 1px solid var(--color-border); min-height: 48px; color: var(--color-text-secondary); font-style: italic;">Click any layer to learn what it does</div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Tokens -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Step 1: Chopping text into tokens</h2>
+        <p>Before a model can learn anything, text must become numbers. The <span class="term" data-definition="A tokenizer splits text into chunks called tokens. Each token is a piece of a word, a whole word, or punctuation. 'unbelievable' might become ['un', 'believ', 'able'] — three tokens.">tokenizer</span> does this — it splits text into <span class="term" data-definition="A token is the basic unit a language model works with. It is roughly 3-4 characters on average. The word 'autoresearch' might be split into 3 tokens.">tokens</span>, then converts each token to a number.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">prepare.py (line 46-48)</span>
+            <pre><code>
+<span class="code-line"><span class="code-property">VOCAB_SIZE</span> = <span class="code-number">8192</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># BPE split pattern (GPT-4 style)</span></span>
+<span class="code-line"><span class="code-property">SPLIT_PATTERN</span> = <span class="code-string">r"""'(?i:[sdmt]|ll|ve|re)|...</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">The vocabulary has 8,192 unique tokens — each word or sub-word chunk gets a unique ID between 0 and 8191.</p>
+              <p class="tl">The split pattern defines the rules for chopping text. It handles contractions ("don't" → "don" + "'t"), numbers, punctuation, and whitespace in a GPT-4-inspired way.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent animate-in">
+          <div class="callout-icon">🎓</div>
+          <div class="callout-content">
+            <strong>Why 8,192 tokens?</strong> Larger vocabularies mean fewer tokens per sentence (more efficient), but a bigger lookup table. Autoresearch uses 8,192 — small by modern standards, which makes training fast. GPT-4 uses ~100,000.
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Attention -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The magic ingredient: Attention</h2>
+        <p>The key innovation in GPT is <span class="term" data-definition="Attention is a mechanism that lets each token look back at all previous tokens and decide which ones matter most for predicting the next word. 'The bank by the river' — when predicting 'river', attention helps the model notice 'bank' means a riverbank here, not a financial institution.">attention</span>. Every word can look back at every previous word and decide how much it matters.</p>
+        <p>The code below shows the attention calculation in autoresearch — with two special tricks added on top:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 80-96)</span>
+            <pre><code>
+<span class="code-line">q = <span class="code-function">self.c_q</span>(x).<span class="code-function">view</span>(B, T, <span class="code-keyword">self</span>.n_head, <span class="code-keyword">self</span>.head_dim)</span>
+<span class="code-line">k = <span class="code-function">self.c_k</span>(x).<span class="code-function">view</span>(B, T, <span class="code-keyword">self</span>.n_kv_head, <span class="code-keyword">self</span>.head_dim)</span>
+<span class="code-line">v = <span class="code-function">self.c_v</span>(x).<span class="code-function">view</span>(B, T, <span class="code-keyword">self</span>.n_kv_head, <span class="code-keyword">self</span>.head_dim)</span>
+<span class="code-line"></span>
+<span class="code-line">q, k = <span class="code-function">apply_rotary_emb</span>(q, cos, sin), <span class="code-function">apply_rotary_emb</span>(k, cos, sin)</span>
+<span class="code-line">q, k = <span class="code-function">norm</span>(q), <span class="code-function">norm</span>(k)</span>
+<span class="code-line"></span>
+<span class="code-line">y = fa3.<span class="code-function">flash_attn_func</span>(q, k, v, causal=<span class="code-keyword">True</span>, window_size=window_size)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl"><strong>q</strong> = "Query" — what is each token looking for?</p>
+              <p class="tl"><strong>k</strong> = "Key" — what does each token advertise about itself?</p>
+              <p class="tl"><strong>v</strong> = "Value" — what information does each token contribute when found relevant?</p>
+              <p class="tl">Apply rotary position encoding — a way to encode word position using rotation math instead of simple position numbers. Helps the model generalize to longer sequences.</p>
+              <p class="tl">Normalize q and k — prevents numbers from getting too large, which destabilizes training.</p>
+              <p class="tl">Run Flash Attention 3 — a highly optimized GPU kernel for the attention calculation. "Causal" means each token can only see the past, not the future.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Sliding window -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The "SSSL" window pattern</h2>
+        <p>Autoresearch uses a special trick: not all layers look at the full sequence. Most layers use a <span class="term" data-definition="Sliding window attention means each token only attends to the N most recent tokens, not the entire history. This is faster because it reduces computation while still allowing reasonable context.">sliding window</span> to save computation. The <span class="term" data-definition="The window_pattern string controls which layers use full attention (L = long) versus sliding window (S = short). SSSL means: 3 layers use short windows, then 1 uses full attention — then repeat.">window pattern</span> <code>SSSL</code> alternates between short and long windows:</p>
+
+        <div class="pattern-cards stagger-children animate-in">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-2);">
+            <div class="pattern-icon" style="font-size: 1.5rem;">🔭</div>
+            <div class="pattern-title">S — Short window</div>
+            <div class="pattern-desc">Each token sees only the nearest 1,024 tokens (half the sequence). Efficient. Good for local patterns like grammar.</div>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-1);">
+            <div class="pattern-icon" style="font-size: 1.5rem;">🔬</div>
+            <div class="pattern-title">L — Long window</div>
+            <div class="pattern-desc">Each token sees the full 2,048 token context. Expensive. Good for long-range reasoning. Used in every 4th layer (and always last).</div>
+          </div>
+        </div>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 40, 196-206)</span>
+            <pre><code>
+<span class="code-line"><span class="code-property">window_pattern</span>: <span class="code-function">str</span> = <span class="code-string">"SSSL"</span></span>
+<span class="code-line"></span>
+<span class="code-line">long_window = config.sequence_len      <span class="code-comment"># 2048</span></span>
+<span class="code-line">short_window = long_window // <span class="code-number">2</span>       <span class="code-comment"># 1024</span></span>
+<span class="code-line">window_sizes[-<span class="code-number">1</span>] = (long_window, <span class="code-number">0</span>)  <span class="code-comment"># last layer always full</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">The default pattern is "SSSL": short, short, short, long — repeating across all 8 layers.</p>
+              <p class="tl">Full context is 2,048 tokens.</p>
+              <p class="tl">Short window is half: 1,024 tokens.</p>
+              <p class="tl">The last layer always uses full attention — a deliberate override to ensure the final prediction has access to all context.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Check your understanding</h2>
+
+        <div class="quiz-container" id="quiz-module3">
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Exactly. Changing WINDOW_PATTERN from SSSL to LLLL would make every layer use full attention — which captures more context but costs more computation, potentially slowing down training."
+               data-explanation-wrong="Think about what the pattern controls: it decides which layers use short vs. full attention windows. Changing it to all-L would change how much context each layer sees.">
+            <h3 class="quiz-question">An agent changes WINDOW_PATTERN from "SSSL" to "LLLL" in train.py. What is the likely effect?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model trains faster, since L is simpler than S</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Every layer now uses full context — potentially better quality, but slower and using more GPU memory</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model ignores all previous tokens — it becomes random</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-a"
+               data-explanation-right="Right! More layers = more parameters = more capacity to learn, but also more computation per step. In a fixed 5-minute budget, deeper models might take fewer total steps."
+               data-explanation-wrong="Consider what DEPTH controls — the number of transformer blocks stacked on top of each other. More blocks means more parameters, but also slower computation per step.">
+            <h3 class="quiz-question">The AI changes DEPTH from 8 to 12. What is the trade-off?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>More layers = more capacity to learn complex patterns, but slower per step — potentially fewer total steps in 5 minutes</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>More layers = same capacity but faster, because each layer processes tokens in parallel</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>DEPTH has no effect on model quality — it only changes memory usage</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+<section class="module" id="module-4" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">04</span>
+      <h1 class="module-title">The Training Loop</h1>
+      <p class="module-subtitle">How the model gets smarter — one mistake at a time.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: The feedback loop -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Learning from mistakes</h2>
+        <p>Training a language model is like learning to throw darts. You throw, see where it lands, and adjust. Repeat thousands of times. The model does this with text:</p>
+
+        <div class="step-cards stagger-children animate-in">
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-accent);">1</div>
+            <div class="step-body">
+              <strong>Forward pass</strong> — Feed a batch of text into the model. It predicts the next token for every position.
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-accent);">2</div>
+            <div class="step-body">
+              <strong>Loss calculation</strong> — Compare predictions to reality. How wrong was the model? This is the <span class="term" data-definition="Loss is a number that measures how wrong the model's predictions are. High loss = very wrong. Low loss = quite good. The optimizer's job is to make loss go down.">loss</span>.
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-accent);">3</div>
+            <div class="step-body">
+              <strong>Backward pass</strong> — Calculate which parameters caused the mistakes. This is <span class="term" data-definition="Backpropagation (or backprop) is the algorithm that figures out which parameters in the model contributed most to the errors. It works backward from the loss to assign blame to each number.">backpropagation</span>.
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-accent);">4</div>
+            <div class="step-body">
+              <strong>Optimizer step</strong> — Nudge all parameters slightly in the direction that reduces loss. The <span class="term" data-definition="An optimizer is the algorithm that updates the model's parameters after backprop. It decides how big each nudge should be. MuonAdamW is autoresearch's custom optimizer.">optimizer</span> does this.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: MuonAdamW -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The custom optimizer: MuonAdamW</h2>
+        <p>Autoresearch uses a <em>hybrid optimizer</em> — two optimizers stitched together, each handling different types of parameters:</p>
+
+        <div class="pattern-cards stagger-children animate-in">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-1);">
+            <div class="pattern-icon">🌀</div>
+            <div class="pattern-title">Muon</div>
+            <div class="pattern-desc">For the big 2D <span class="term" data-definition="A matrix is a rectangular grid of numbers. In a neural network, the weight matrices are the main learnable parameters — they transform activations from one representation to another.">weight matrices</span> (attention layers, feed-forward layers). Uses an orthogonalization trick to keep updates geometrically clean. Tends to converge faster than AdamW for matrices.</div>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-2);">
+            <div class="pattern-icon">⚡</div>
+            <div class="pattern-title">AdamW</div>
+            <div class="pattern-desc">For embeddings, the output head, and scalar parameters. The standard workhorse optimizer. Uses moving averages of gradients and squared gradients to adapt the learning rate per-parameter.</div>
+          </div>
+        </div>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 256-264)</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">for</span> shape <span class="code-keyword">in</span> <span class="code-function">sorted</span>({p.shape <span class="code-keyword">for</span> p <span class="code-keyword">in</span> matrix_params}):</span>
+<span class="code-line">    group_params = [p <span class="code-keyword">for</span> p <span class="code-keyword">in</span> matrix_params <span class="code-keyword">if</span> p.shape == shape]</span>
+<span class="code-line">    param_groups.<span class="code-function">append</span>(<span class="code-function">dict</span>(</span>
+<span class="code-line">        kind=<span class="code-string">'muon'</span>, params=group_params, lr=matrix_lr,</span>
+<span class="code-line">        momentum=<span class="code-number">0.95</span>, ns_steps=<span class="code-number">5</span>, beta2=<span class="code-number">0.95</span>,</span>
+<span class="code-line">    ))</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">Group all the matrix parameters by their shape (dimensions).</p>
+              <p class="tl">For each group of same-shaped matrices...</p>
+              <p class="tl">...add a Muon optimizer entry...</p>
+              <p class="tl">...using Muon with momentum 0.95 and 5 Newton-Schulz orthogonalization steps.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Learning rate schedule -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The learning rate schedule</h2>
+        <p>The <span class="term" data-definition="Learning rate controls the size of each parameter update. Too high and training is unstable; too low and it is slow. A schedule varies the learning rate over time.">learning rate</span> — how big each nudge is — changes throughout training. Think of it like a contractor who works fast at first, then slows down for precise finishing work.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 518-525)</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">get_lr_multiplier</span>(progress):</span>
+<span class="code-line">    <span class="code-keyword">if</span> progress &lt; WARMUP_RATIO:</span>
+<span class="code-line">        <span class="code-keyword">return</span> progress / WARMUP_RATIO</span>
+<span class="code-line">    <span class="code-keyword">elif</span> progress &lt; <span class="code-number">1.0</span> - WARMDOWN_RATIO:</span>
+<span class="code-line">        <span class="code-keyword">return</span> <span class="code-number">1.0</span></span>
+<span class="code-line">    <span class="code-keyword">else</span>:</span>
+<span class="code-line">        cooldown = (<span class="code-number">1.0</span> - progress) / WARMDOWN_RATIO</span>
+<span class="code-line">        <span class="code-keyword">return</span> cooldown * <span class="code-number">1.0</span> + (<span class="code-number">1</span> - cooldown) * FINAL_LR_FRAC</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">This function returns a multiplier for the learning rate, based on how far through training we are (0 = start, 1 = end).</p>
+              <p class="tl">During warmup (early phase): ramp up gradually from 0 to full speed.</p>
+              <p class="tl">During the main phase: run at full learning rate.</p>
+              <p class="tl">During cooldown (last 50%): gradually slow down to 0. This "warmdown" lets the model fine-tune its weights at the end of training.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent animate-in">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong>Why warmdown?</strong> At the end of training, the model is close to a good solution. A large learning rate would cause it to overshoot. Cooling down the rate is like a runner slowing to a jog before stopping — prevents overshooting the finish line.
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Group chat of the training loop -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The training loop in action</h2>
+        <p>Here is what happens inside the 5-minute training run, step by step:</p>
+
+        <div class="chat-window" id="chat-module4">
+          <div class="chat-messages">
+            <div class="chat-message" data-msg="0" data-sender="loop" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">🔄</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">Training Loop</span>
+                <p>Loading a batch of 128 text sequences, each 2048 tokens long. Sending to GPU...</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="1" data-sender="model" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-1)">🧠</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-1)">GPT Model</span>
+                <p>Running forward pass through all 8 layers. Generating predictions for every token position...</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="2" data-sender="loss" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3)">📉</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3)">Loss Function</span>
+                <p>Comparing predictions to actual next tokens. Loss = 2.34. Running backpropagation — tracing which weights caused the errors...</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="3" data-sender="optimizer" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-4)">⚡</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-4)">MuonAdamW</span>
+                <p>Got the gradients. Running Muon on attention matrices (orthogonalization + update). Running AdamW on embeddings. Weights updated!</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="4" data-sender="loop" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">🔄</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">Training Loop</span>
+                <p>Step 47 done. 4 min 12 sec remaining. Loading next batch... Loss trending down: 2.31. MFU: 41%.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="5" data-sender="loop" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">🔄</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">Training Loop</span>
+                <p>Time is up! 300 seconds elapsed. Running final evaluation on validation set... val_bpb = 0.9821. Printing summary.</p>
+              </div>
+            </div>
+          </div>
+          <div class="chat-typing" style="display:none">
+            <div class="chat-avatar">?</div>
+            <div class="chat-typing-dots">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+          </div>
+          <div class="chat-controls">
+            <button class="btn chat-next-btn">Next Message</button>
+            <button class="btn chat-all-btn">Play All</button>
+            <button class="btn chat-reset-btn">Replay</button>
+            <span class="chat-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Check your understanding</h2>
+
+        <div class="quiz-container" id="quiz-module4">
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Exactly. MFU (Model FLOP Utilization) measures how much of the GPU theoretical peak is being used. 40% means there is headroom — the agent might try increasing batch size or model size to squeeze more out of the GPU."
+               data-explanation-wrong="MFU (Model FLOP Utilization) is about GPU efficiency, not model quality. It tells you how much of the GPU is being used versus its theoretical peak. This is a signal about compute efficiency, not the model.">
+            <h3 class="quiz-question">The experiment log shows mfu_percent = 40%. What does this tell you, and what might you suggest to the agent?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model is 40% accurate — you should increase training time</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>40% of the dataset has been used — increase num_shards</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The GPU is at 40% of peak efficiency — there may be room to try a larger model or bigger batch size</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Correct. The learning rate schedule in autoresearch has no warmup by default (WARMUP_RATIO = 0.0), and a 50% warmdown. Changing WARMDOWN_RATIO to 0.0 would remove the gentle cooldown at the end, which often hurts final quality."
+               data-explanation-wrong="Think about what warmdown does: it gradually reduces the learning rate at the end of training so the model can fine-tune without overshooting. Removing it might hurt the final val_bpb.">
+            <h3 class="quiz-question">An agent sets WARMDOWN_RATIO = 0.0 (no cooldown). What is the likely effect?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Training becomes more stable because the learning rate stays constant throughout</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Final quality may suffer — the model never gets a chance to gently settle into a good solution</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The experiment runs faster, because the optimizer skips the cooldown phase</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Try Again</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+<section class="module" id="module-5" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">05</span>
+      <h1 class="module-title">The Experiment Cycle</h1>
+      <p class="module-subtitle">How to read results, steer the agent, and become a better research director.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: The experiment loop -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The keep-or-discard loop</h2>
+        <p>Each experiment is a git commit. The agent follows a strict protocol — like a scientist recording results in a lab notebook before deciding what to try next:</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-actor-1","label":"Agent reads program.md and forms a hypothesis: what to try next"},
+          {"highlight":"flow-actor-2","label":"Agent edits train.py and git-commits the change","packet":true,"from":"actor-1","to":"actor-2"},
+          {"highlight":"flow-actor-3","label":"uv run train.py — GPU trains for exactly 5 minutes","packet":true,"from":"actor-2","to":"actor-3"},
+          {"highlight":"flow-actor-4","label":"Agent reads val_bpb from the log — did it improve?","packet":true,"from":"actor-3","to":"actor-4"},
+          {"highlight":"flow-actor-1","label":"If better: keep the commit and move forward. If worse: git reset and try something else.","packet":true,"from":"actor-4","to":"actor-1"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-1" style="border-color: var(--color-actor-1)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-1)">💡</div>
+              <span>Hypothesis</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-2" style="border-color: var(--color-actor-2)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-2)">✏️</div>
+              <span>Modify + Commit</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-3" style="border-color: var(--color-actor-3)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-3)">⚡</div>
+              <span>Train 5 min</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-4" style="border-color: var(--color-actor-4)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-4)">📊</div>
+              <span>Measure</span>
+            </div>
+          </div>
+          <div class="flow-packet" id="flow-packet"></div>
+          <div class="flow-step-label" id="flow-label">Click "Next Step" to trace one full experiment</div>
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Next Step</button>
+            <button class="btn flow-reset-btn">Restart</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Reading results.tsv -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Reading the experiment log</h2>
+        <p>Every experiment is recorded in <code>results.tsv</code> — a tab-separated table the agent maintains. Reading it tells you exactly what the AI has been trying:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">results.tsv</span>
+            <pre><code>
+<span class="code-line"><span class="code-property">commit    val_bpb  memory_gb  status   description</span></span>
+<span class="code-line"><span class="code-function">a1b2c3d</span>   <span class="code-number">0.997900</span>  <span class="code-number">44.0</span>    keep     baseline</span>
+<span class="code-line"><span class="code-function">b2c3d4e</span>   <span class="code-number">0.993200</span>  <span class="code-number">44.2</span>    keep     increase MATRIX_LR to 0.04</span>
+<span class="code-line"><span class="code-function">c3d4e5f</span>   <span class="code-number">1.005000</span>  <span class="code-number">44.0</span>    discard  switch to GeLU activation</span>
+<span class="code-line"><span class="code-function">d4e5f6g</span>   <span class="code-number">0.000000</span>  <span class="code-number">0.0</span>     crash    double model width (OOM)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">Column headers. Each row is one experiment.</p>
+              <p class="tl">Baseline run — the unmodified code scored 0.9979. This is the benchmark everything is compared against.</p>
+              <p class="tl">Raising the learning rate for matrices improved things slightly (0.9932). Kept.</p>
+              <p class="tl">Switching the activation function made things worse (higher is worse). Discarded — git reset to previous state.</p>
+              <p class="tl">Doubling model width ran out of GPU memory (OOM). Logged as crash, val_bpb = 0.0 (placeholder). Reverted.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: How to write a better program.md -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Writing a better research strategy</h2>
+        <p>The quality of your <code>program.md</code> determines the quality of overnight research. Here is what separates a vague memo from a sharp one:</p>
+
+        <div class="pattern-cards stagger-children animate-in">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-error);">
+            <div class="pattern-icon">❌</div>
+            <div class="pattern-title">Vague memo</div>
+            <div class="pattern-desc">"Try to make the model better. Explore different things and see what works."</div>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-success);">
+            <div class="pattern-icon">✅</div>
+            <div class="pattern-title">Sharp memo</div>
+            <div class="pattern-desc">"Focus only on optimizer hyperparameters tonight. Try MATRIX_LR in [0.02, 0.04, 0.06] and WEIGHT_DECAY in [0.1, 0.2, 0.3]. Do not change model architecture. Discard any experiment using more than 60 GB VRAM."</div>
+          </div>
+        </div>
+
+        <div class="icon-rows animate-in" style="margin-top: var(--space-8);">
+          <div class="icon-row">
+            <span class="icon-circle">🎯</span>
+            <div><strong>Scope clearly</strong> — tell the agent exactly which parameters to explore and which to leave alone</div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🚧</span>
+            <div><strong>Set constraints</strong> — VRAM limits, minimum acceptable val_bpb thresholds, or banned techniques</div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">📐</span>
+            <div><strong>Give ranges</strong> — instead of "try different learning rates," give specific values to explore</div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🔬</span>
+            <div><strong>Share a hypothesis</strong> — "I think the model is too small for this dataset — focus on width before depth"</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Debugging when things go wrong -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">When things go wrong</h2>
+        <p>Crashes and bad results are normal. Here is how to diagnose them:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">train.py (line 570-573)</span>
+            <pre><code>
+<span class="code-line"><span class="code-comment"># Fast fail: abort if loss is exploding or NaN</span></span>
+<span class="code-line"><span class="code-keyword">if</span> math.<span class="code-function">isnan</span>(train_loss_f) <span class="code-keyword">or</span> train_loss_f &gt; <span class="code-number">100</span>:</span>
+<span class="code-line">    <span class="code-function">print</span>(<span class="code-string">"FAIL"</span>)</span>
+<span class="code-line">    <span class="code-function">exit</span>(<span class="code-number">1</span>)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">This safety check runs every step.</p>
+              <p class="tl">If the loss becomes "not a number" (NaN) or explodes past 100, something went badly wrong — probably the learning rate is too high.</p>
+              <p class="tl">Print a clear failure message and stop immediately. No point wasting 5 minutes training a broken experiment.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pattern-cards stagger-children animate-in">
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">💥</div>
+            <div class="pattern-title">Loss = NaN</div>
+            <div class="pattern-desc">Usually means learning rate is too high. Numbers overflowed. Tell the agent to reduce LR or add gradient clipping.</div>
+          </div>
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">🚨</div>
+            <div class="pattern-title">OOM (Out of Memory)</div>
+            <div class="pattern-desc">Model or batch too large for GPU. Reduce DEVICE_BATCH_SIZE, DEPTH, or model width.</div>
+          </div>
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">📈</div>
+            <div class="pattern-title">val_bpb went up</div>
+            <div class="pattern-desc">The change made things worse. The agent should git reset to the previous good commit and try a different hypothesis.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Final quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Final challenge</h2>
+
+        <div class="quiz-container" id="quiz-module5">
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Exactly right. The experiment loop keeps a strict chain — baseline first, then each experiment is compared to the current best. Skipping the baseline means you have no reference point, so you cannot know if anything actually improved."
+               data-explanation-wrong="The baseline is critical in autoresearch. Without it, you have no reference point. Every subsequent val_bpb value is meaningless without knowing what the unmodified code scored.">
+            <h3 class="quiz-question">You start an autoresearch run and the agent skips the baseline (does not run the unmodified train.py first). Why is this a problem?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>No problem — the agent can compare experiments against each other without a baseline</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>You have no reference point — you cannot know if any change is actually better than the default code</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The agent will crash on the second experiment because results.tsv is empty</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-a"
+               data-explanation-right="Correct. program.md is the steering wheel. Adding a specific focus — like avoiding architecture changes — directly shapes what hypotheses the agent forms. This is the highest-leverage thing you can do as a research director."
+               data-explanation-wrong="Remember: the only file you control is program.md. Editing train.py yourself would mean doing the agent job manually — better to give the agent better instructions and let it do the work.">
+            <h3 class="quiz-question">After 20 experiments, the agent keeps trying architecture changes but none of them improve val_bpb. What is the best next step for you, the research director?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Update program.md to explicitly tell the agent to stop changing architecture and focus on optimizer hyperparameters instead</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Edit train.py yourself to set the architecture you want, then let the agent continue from there</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Delete results.tsv and restart from scratch — the agent must be confused</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Exactly. The simplicity criterion in program.md explicitly says: a small improvement that adds ugly complexity is not worth it. Removing code and getting equal results is a win. This is good research hygiene."
+               data-explanation-wrong="Re-read the simplicity criterion in program.md: simpler is better all else being equal. The agent should prefer equal performance with less code over marginally better performance with more complexity.">
+            <h3 class="quiz-question">An experiment removes 30 lines of code and achieves val_bpb = 0.9979 — identical to the baseline. Should the agent keep or discard this change?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Discard — it did not improve val_bpb, so it has no value</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Discard — identical performance means the code is equivalent, no reason to change</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Keep — per the simplicity criterion, removing code with equal performance is a simplification win</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+        </div>
+
+        <div class="callout callout-accent animate-in" style="margin-top: var(--space-8);">
+          <div class="callout-icon">🎓</div>
+          <div class="callout-content">
+            <strong>You made it!</strong> You now understand how autoresearch works end-to-end — from the three files, through the GPT model architecture, the training loop, the MuonAdamW optimizer, and the keep-or-discard experiment cycle. Use this knowledge to write sharper strategy memos, read experiment logs with confidence, and catch when the AI is making bad decisions. That is the superpower.
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+  </main>
+
+</body>
+</html>

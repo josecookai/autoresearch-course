@@ -1,0 +1,215 @@
+<section class="module" id="module-1" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">01</span>
+      <h1 class="module-title">The Big Idea</h1>
+      <p class="module-subtitle">What if an AI could run its own science experiments — all night, while you sleep?</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: What is autoresearch? -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Science used to require humans</h2>
+        <p>A researcher hypothesizes, tests, measures, adjusts. Repeat — maybe 10 times a day if you're fast. The bottleneck isn't ideas. It's time.</p>
+        <p><strong>Autoresearch flips this.</strong> You write down your research strategy in plain language, hand it to an <span class="term" data-definition="An AI agent is a program that can take actions autonomously — reading files, running code, making decisions — without a human clicking each step.">AI agent</span>, and go to bed. By morning, it has run 100 experiments and found what works.</p>
+
+        <div class="pattern-cards stagger-children animate-in" style="margin-top: var(--space-8);">
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">🧑‍🔬</div>
+            <div class="pattern-title">Old way</div>
+            <div class="pattern-desc">Human researcher runs 10–20 experiments per day. Each one takes manual setup, waiting, reading results, making a decision.</div>
+          </div>
+          <div class="pattern-card animate-in">
+            <div class="pattern-icon">🤖</div>
+            <div class="pattern-title">Autoresearch way</div>
+            <div class="pattern-desc">AI agent runs ~100 experiments overnight. Modifies code, trains for 5 minutes, checks result, keeps or discards — no human required.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: The core loop -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The overnight research loop</h2>
+        <p>Think of it like a night-shift lab assistant who never gets tired. Here's what happens every 5 minutes, all night long:</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-actor-1","label":"Agent reads your strategy memo (program.md) and gets an idea"},
+          {"highlight":"flow-actor-2","label":"Agent edits train.py — tweaks the model or optimizer","packet":true,"from":"actor-1","to":"actor-2"},
+          {"highlight":"flow-actor-3","label":"GPU trains the model for exactly 5 minutes","packet":true,"from":"actor-2","to":"actor-3"},
+          {"highlight":"flow-actor-4","label":"System measures result: val_bpb (lower = better)","packet":true,"from":"actor-3","to":"actor-4"},
+          {"highlight":"flow-actor-1","label":"Agent decides: keep the change or revert and try something else","packet":true,"from":"actor-4","to":"actor-1"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-1" style="border-color: var(--color-actor-1)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-1)">🤖</div>
+              <span>AI Agent</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-2" style="border-color: var(--color-actor-2)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-2)">📝</div>
+              <span>train.py</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-3" style="border-color: var(--color-actor-3)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-3)">⚡</div>
+              <span>GPU</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-4" style="border-color: var(--color-actor-4)">
+              <div class="flow-actor-icon" style="background: var(--color-actor-4)">📊</div>
+              <span>Evaluator</span>
+            </div>
+          </div>
+          <div class="flow-packet" id="flow-packet"></div>
+          <div class="flow-step-label" id="flow-label">Click "Next Step" to trace one experiment</div>
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Next Step</button>
+            <button class="btn flow-reset-btn">Restart</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Why this matters for vibe coders -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Why this matters — even if you never touch the code</h2>
+
+        <div class="callout callout-accent animate-in">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong>The key insight:</strong> In autoresearch, <em>you</em> are the research director. The AI is your lab. You write <code>program.md</code> — a plain-language memo describing your research strategy. That memo is the only thing you control. Understanding the code helps you write a better memo.
+          </div>
+        </div>
+
+        <p style="margin-top: var(--space-6);">Knowing how autoresearch works lets you:</p>
+
+        <div class="icon-rows animate-in">
+          <div class="icon-row">
+            <span class="icon-circle">🎯</span>
+            <div>
+              <strong>Write better strategy memos</strong>
+              <span class="text-secondary"> — tell the AI which hyperparameters to explore, which constraints to respect, which patterns to try</span>
+            </div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🔍</span>
+            <div>
+              <strong>Read the experiment logs</strong>
+              <span class="text-secondary"> — understand what val_bpb means and whether a change is actually significant</span>
+            </div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🚨</span>
+            <div>
+              <strong>Catch bad AI decisions</strong>
+              <span class="text-secondary"> — spot when the agent is exploring dead ends or making architecturally silly choices</span>
+            </div>
+          </div>
+          <div class="icon-row">
+            <span class="icon-circle">🔧</span>
+            <div>
+              <strong>Fork and adapt it</strong>
+              <span class="text-secondary"> — point autoresearch at a different dataset, model, or research question</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: The metric -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">The one number that matters: val_bpb</h2>
+        <p>Every experiment produces one number: <strong>val_bpb</strong> — <span class="term" data-definition="Validation bits-per-byte. Measures how many bits of information the model needs to predict each byte of text. Lower is better — it means the model is more confident and accurate.">validation bits-per-byte</span>. Lower is better.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">OUTPUT</span>
+            <pre><code>
+<span class="code-line"><span class="code-property">val_bpb</span>:          <span class="code-number">0.997900</span></span>
+<span class="code-line"><span class="code-property">training_seconds</span>: <span class="code-number">300.1</span></span>
+<span class="code-line"><span class="code-property">peak_vram_mb</span>:     <span class="code-number">45060.2</span></span>
+<span class="code-line"><span class="code-property">mfu_percent</span>:      <span class="code-number">39.80</span></span>
+<span class="code-line"><span class="code-property">num_steps</span>:        <span class="code-number">953</span></span>
+<span class="code-line"><span class="code-property">num_params_M</span>:     <span class="code-number">50.3</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">The model scored 0.9979 — this is the key metric. Lower wins.</p>
+              <p class="tl">Training ran for exactly 5 minutes (300 seconds), as designed.</p>
+              <p class="tl">It used ~44 GB of GPU memory. (H100 has 80 GB, so there is headroom.)</p>
+              <p class="tl">The GPU was busy 40% of its theoretical maximum — room for efficiency gains.</p>
+              <p class="tl">Took 953 optimizer steps in 5 minutes.</p>
+              <p class="tl">The model has 50 million trainable parameters.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-info animate-in">
+          <div class="callout-icon">🧮</div>
+          <div class="callout-content">
+            <strong>Why bits-per-byte?</strong> Unlike loss numbers, <span class="term" data-definition="Bits-per-byte is a way to measure language model quality that doesn't depend on vocabulary size. A model with 8,000 tokens and one with 32,000 tokens can be fairly compared.">BPB</span> is <em>vocab-size independent</em>. If the agent changes the vocabulary size, the metric is still comparable. This is the kind of subtle engineering choice that makes autoresearch rigorous.
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Check your understanding</h2>
+
+        <div class="quiz-container" id="quiz-module1">
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Exactly! program.md is your lever. The AI reads it and decides what experiments to run based on your guidance — so a better memo leads to smarter experiments."
+               data-explanation-wrong="Not quite. program.md is actually the most important file for a research director — it is the only file you control, and it shapes every decision the AI makes.">
+            <h3 class="quiz-question">You want the AI agent to focus on exploring smaller model sizes tonight. Where do you put this instruction?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Edit train.py directly to set DEPTH = 4</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Edit prepare.py to change the time budget</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Write it in program.md — tell the agent your hypothesis and what to explore</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Change the TIME_BUDGET constant in prepare.py</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Right! Lower val_bpb means the model is making better predictions — it needs fewer bits to describe each byte of text. That means it has learned more."
+               data-explanation-wrong="Almost — but val_bpb measures model quality, not speed. Training always runs for exactly 5 minutes. Lower val_bpb means better model predictions.">
+            <h3 class="quiz-question">An experiment finishes with val_bpb = 0.981, compared to the baseline of 0.998. What does this mean?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model trained faster than usual</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model improved — lower val_bpb is better, so this is a win worth keeping</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The model got worse — 0.981 is less than 0.998</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
